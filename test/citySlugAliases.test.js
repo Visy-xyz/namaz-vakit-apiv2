@@ -7,6 +7,13 @@ test('resolveCitySlug: maps the legacy capital slugs', () => {
   assert.equal(resolveCitySlug('al', 'tiran'), 'tirana');
 });
 
+test('resolveCitySlug: maps retired files to the one still refreshed', () => {
+  assert.equal(resolveCitySlug('sk', 'zempln'), 'zemplin');
+  assert.equal(resolveCitySlug('fr', 'vllefranche'), 'villefranche');
+  assert.equal(resolveCitySlug('ua', 'hmelntsk'), 'hmelnitski');
+  assert.equal(resolveCitySlug('mc', 'monte_karlo'), 'monaco');
+});
+
 test('resolveCitySlug: is case-insensitive', () => {
   assert.equal(resolveCitySlug('AL', 'Tirane'), 'tirana');
 });
