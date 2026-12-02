@@ -104,9 +104,9 @@ jobs:
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "chore: refresh prayer times for ${{ steps.target.outputs.year }}"
-          file_pattern: |
-            data/**/*.json
-            generated/*.json
+          # One line: the action reads only the first line of a multi-line value,
+          # so generated/ was never committed and /api/status kept old coverage.
+          file_pattern: "data/**/*.json generated/*.json"
 
       # The app reads the Cloudflare CDN first, the Vercel APIs read GitHub, so
       # both have to land on the same refreshed data. This runs after the commit

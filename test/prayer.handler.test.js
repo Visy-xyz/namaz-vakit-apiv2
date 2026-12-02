@@ -21,13 +21,16 @@ const { COUNTRY, CITY } = (() => {
 })();
 
 /** A date we know is inside the shipped data, whatever year it was built for. */
-function aCoveredDate() {
+function coveredDateAt(index) {
   const file = path.join(process.cwd(), 'data', COUNTRY, `${CITY}.json`);
-  const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
-  const short = parsed.data[0].gregorianDateShort; // DD.MM.YYYY
+  const rows = JSON.parse(fs.readFileSync(file, 'utf8')).data;
+  const short = rows.at(index).gregorianDateShort; // DD.MM.YYYY
   const [dd, mm, yyyy] = short.split('.');
   return `${yyyy}-${mm.padStart(2, '0')}-${dd.padStart(2, '0')}`;
 }
+
+const aCoveredDate = () => coveredDateAt(0);
+const lastCoveredDate = () => coveredDateAt(-1);
 
 function mockRes() {
   return {
@@ -69,7 +72,9 @@ test('an uncovered date 404s instead of serving the previous year', async () => 
   // The old v1 handler silently returned the same calendar day a year earlier.
   // Prayer times drift by minutes and the hijri date by ~11 days, so stale data
   // must never be presented as current.
-  const covered = aCoveredDate();
+  // Files hold up to two years since the December merge, so step past the
+  // LAST covered day — first day + 1 year is covered again.
+  const covered = lastCoveredDate();
   const nextYear = `${Number(covered.slice(0, 4)) + 1}${covered.slice(4)}`;
 
   const res = await call({ country: COUNTRY, city: CITY, date: nextYear });

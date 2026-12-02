@@ -111,8 +111,11 @@ function sampleCoverage(coverage, countryDir, slug) {
     const rows = Array.isArray(parsed.data) ? parsed.data : [];
     if (!rows.length) return;
 
-    const year = parsed._meta?.year;
-    if (year != null && !coverage.years.includes(year)) coverage.years.push(year);
+    // Merged files list every year they hold; `year` alone is only the newest.
+    const years = Array.isArray(parsed._meta?.years) ? parsed._meta.years : [parsed._meta?.year];
+    for (const year of years) {
+      if (year != null && !coverage.years.includes(year)) coverage.years.push(year);
+    }
 
     const first = dayKey(rows[0]);
     const last = dayKey(rows[rows.length - 1]);
